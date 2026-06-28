@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>社会情報学部 2年後期 履修計画</title>
+<style>
+  :root {
+    --green: #0d5c3f;
+    --green-light: #1a7a55;
+    --gold: #b59a3f;
+    --bg: #f5f5f0;
+    --card-bg: #ffffff;
+    --border: #ddd;
+    --text: #222;
+    --muted: #666;
+    --shadow: 0 1px 4px rgba(0,0,0,0.12);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI','Hiragino Sans','Yu Gothic',sans-serif; background: var(--bg); color: var(--text); font-size: 14px; }
+
+  header { background: var(--green); color: white; padding: 12px 20px; }
+  header h1 { font-size: 18px; font-weight: 700; }
+  header span { font-size: 12px; opacity: 0.8; }
+
+  .container { max-width: 1440px; margin: 0 auto; padding: 16px; }
+
+  .section-card { background: var(--card-bg); border-radius: 8px; box-shadow: var(--shadow); margin-bottom: 16px; overflow: hidden; }
+  .section-header { background: var(--green); color: white; padding: 8px 16px; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  .step-badge { background: var(--gold); color: #222; border-radius: 50%; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+  .section-body { padding: 16px; }
+
+  /* ── STEP 1 ── */
+  .cat-group { margin-bottom: 14px; }
+  .cat-group-header { font-size: 12px; font-weight: 700; color: white; background: var(--green-light); padding: 4px 10px; border-radius: 4px; margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between; }
+  .cat-group-header .g-req { font-size: 11px; opacity: 0.85; }
+  .credit-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px; padding: 0 4px; }
+  .credit-item { display: flex; align-items: center; gap: 6px; padding: 5px 8px; border: 1px solid var(--border); border-radius: 5px; background: #fafafa; }
+  .credit-item label { font-size: 12px; flex: 1; }
+  .credit-item input[type=number] { width: 48px; padding: 3px 5px; border: 1px solid var(--border); border-radius: 4px; font-size: 12px; text-align: right; }
+  .credit-item .req { font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .credit-item.eria-disabled { opacity: 0.4; }
+
+  .eria-select-box { border: 2px dashed var(--border); border-radius: 6px; padding: 10px 12px; background: #f8f8f4; display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 8px; }
+  .eria-select-box .es-label { font-size: 12px; font-weight: 600; color: var(--green); white-space: nowrap; }
+  .eria-select-box .es-hint { font-size: 11px; color: var(--muted); }
+  .eria-checks { display: flex; gap: 10px; flex-wrap: wrap; }
+  .eria-check-btn { display: flex; align-items: center; gap: 5px; padding: 5px 12px; border: 2px solid var(--border); border-radius: 20px; cursor: pointer; background: white; font-size: 12px; user-select: none; transition: all 0.15s; }
+  .eria-check-btn.selected { background: var(--green); color: white; border-color: var(--green); }
+  .eria-check-btn.selected::before { content: "✓ "; }
+
+  /* ── TIMETABLE ── */
+  .main-row { display: flex; gap: 16px; align-items: flex-start; }
+  .timetable-wrap { flex: 1; min-width: 0; overflow-x: auto; }
+  .panel-wrap { width: 300px; flex-shrink: 0; }
+
+  .timetable { width: 100%; border-collapse: collapse; table-layout: fixed; min-width: 560px; }
+  .timetable th { background: var(--green); color: white; padding: 6px 4px; text-align: center; font-size: 13px; }
+  .timetable td.pl { background: #f0f0ec; text-align: center; font-size: 12px; font-weight: 600; color: var(--muted); padding: 4px; width: 36px; }
+  .timetable td.cell { border: 1px solid var(--border); vertical-align: top; padding: 5px; }
+  .timetable td.cell.filled { background: #f4fdf6; }
+  .timetable td.cell.empty-slot { background: #fafafa; }
+
+  .cell-select { width: 100%; font-size: 11px; padding: 4px 2px; border: 1px solid var(--border); border-radius: 4px; background: white; cursor: pointer; color: var(--muted); }
+  .timetable td.cell.filled .cell-select { border-color: var(--green); color: var(--green); font-weight: 600; background: #f0fff4; }
+  .cell-info { margin-top: 4px; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .cat-badge { font-size: 10px; padding: 1px 5px; border-radius: 3px; white-space: nowrap; }
+  .cell-badge { font-size: 10px; padding: 1px 4px; border-radius: 3px; display: inline-block; }
+  .cell-credits { font-size: 10px; color: var(--muted); }
+
+  /* ── CREDIT PANEL ── */
+  .credit-panel { background: white; border-radius: 8px; box-shadow: var(--shadow); overflow: hidden; position: sticky; top: 12px; max-height: calc(100vh - 40px); overflow-y: auto; }
+  .credit-panel .ph { background: var(--green); color: white; padding: 8px 12px; font-size: 13px; font-weight: 600; position: sticky; top: 0; z-index: 1; }
+  .cp-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .cp-table th { background: #f0f0ec; padding: 5px 8px; text-align: center; font-size: 11px; color: var(--muted); border-bottom: 1px solid var(--border); }
+  .cp-table th:first-child { text-align: left; }
+  .cp-table td { padding: 4px 8px; border-bottom: 1px solid #f0f0f0; vertical-align: middle; }
+  .cp-table .num { text-align: right; font-weight: 600; font-size: 12px; }
+  .cp-table .req-n { text-align: right; font-size: 11px; color: var(--muted); }
+  .cp-table tr.g-row td { background: #f0f4f0; font-weight: 700; font-size: 12px; border-top: 2px solid #c8e0d0; }
+  .cp-table tr.g-row .g-name { color: var(--green); }
+  .cp-table tr.sub-row td { font-size: 11px; }
+  .cp-table tr.sub-row .sub-name { padding-left: 16px; color: var(--muted); }
+  .cp-table tr.eria-row td { font-size: 11px; }
+  .cp-table tr.eria-row .eria-name { padding-left: 24px; }
+  .cp-table tr.eria-row.eria-unsel td { opacity: 0.45; }
+  .cp-table tr.eria-row .eria-sel-tag { font-size: 9px; padding: 1px 4px; border-radius: 3px; background: var(--green); color: white; margin-left: 4px; vertical-align: middle; }
+  .overflow-note { font-size: 10px; color: #c0722a; margin-left: 4px; }
+  .cp-table tr.total-row td { background: #e8f0e8; font-weight: 700; border-top: 2px solid var(--green); }
+  .pb-wrap { height: 3px; background: #eee; border-radius: 2px; margin-top: 2px; overflow: hidden; }
+  .pb { height: 100%; background: var(--green); border-radius: 2px; transition: width 0.3s; }
+  .pb.done { background: var(--gold); }
+  .sched-plus { color: var(--green-light); }
+
+  /* ── MODAL ── */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 100; align-items: center; justify-content: center; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: white; border-radius: 10px; padding: 24px; width: 340px; box-shadow: 0 8px 30px rgba(0,0,0,0.25); }
+  .modal h3 { font-size: 15px; margin-bottom: 16px; color: var(--green); }
+  .modal label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 4px; margin-top: 12px; }
+  .modal label:first-of-type { margin-top: 0; }
+  .modal input, .modal select { width: 100%; padding: 7px 10px; border: 1px solid var(--border); border-radius: 5px; font-size: 13px; }
+  .modal-actions { display: flex; gap: 8px; margin-top: 18px; justify-content: flex-end; }
+  .btn-primary { background: var(--green); color: white; border: none; border-radius: 5px; padding: 8px 18px; cursor: pointer; font-size: 13px; }
+  .btn-primary:hover { background: var(--green-light); }
+  .btn-secondary { background: #f0f0f0; color: var(--text); border: none; border-radius: 5px; padding: 8px 14px; cursor: pointer; font-size: 13px; }
+
+  @media (max-width: 900px) {
+    .main-row { flex-direction: column; }
+    .panel-wrap { width: 100%; }
+    .credit-panel { position: static; max-height: none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>社会情報学部 2年後期 履修計画</h1>
+  <span>青山学院大学 2025年度入学生向け</span>
+</header>
+<div class="container">
+
+  <!-- STEP 1 -->
+  <div class="section-card">
+    <div class="section-header"><span class="step-badge">1</span>2年前期までの取得済み単位数を入力</div>
+    <div class="section-body" id="step1Body"></div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="section-card">
+    <div class="section-header"><span class="step-badge">2</span>時間割 &amp; 単位集計　<span style="font-size:12px;opacity:0.8;font-weight:400">各セルのプルダウンから授業を選択</span></div>
+    <div class="section-body">
+      <div class="main-row">
+        <div class="timetable-wrap">
+          <table class="timetable" id="timetableEl"></table>
+        </div>
+        <div class="panel-wrap">
+          <div class="credit-panel">
+            <div class="ph">単位集計</div>
+            <table class="cp-table">
+              <thead>
+                <tr>
+                  <th>カテゴリ</th>
+                  <th style="text-align:right;width:36px">取得済</th>
+                  <th style="text-align:right;width:36px">今期</th>
+                  <th style="text-align:right;width:36px">必要</th>
+                </tr>
+              </thead>
+              <tbody id="cpBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <h3>授業を手動入力</h3>
+    <label>授業名</label>
+    <input type="text" id="mName" placeholder="授業名">
+    <label>カテゴリ</label>
+    <select id="mCat"></select>
+    <label>単位数</label>
+    <input type="number" id="mCredits" value="2" min="1" max="4">
+    <div class="modal-actions">
+      <button class="btn-secondary" id="mCancel">キャンセル</button>
+      <button class="btn-primary" id="mOk">追加</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// =====================================================================
+// ERIA
+// =====================================================================
+const ERIA_TYPES = ["社会","情報","人間"];
+const ERIA_CAT = { "社会":"エリア社会科目", "情報":"エリア情報科目", "人間":"エリア人間科目" };
+
+// =====================================================================
+// CATEGORY GROUPS
+// =====================================================================
+const CAT_GROUPS = [
+  { group:"青山スタンダード", req:26, items:[
+    { name:"教養コア 必修",             req:2 },
+    { name:"技能コア 必修",             req:8 },
+    { name:"テーマ別 必修",             req:2 },
+    { name:"教養コア 選択必修",         req:4 },
+    { name:"領域指定 選択必修",         req:4 },
+    { name:"自由 選択（青山スタンダード）", req:6, display:"自由 選択" },
+  ]},
+  { group:"外国語", req:8, items:[
+    { name:"外国語 必修（1年次）", req:4, display:"必修（1年次）" },
+    { name:"外国語 必修（2年次）", req:4, display:"必修（2年次）" },
+  ]},
+  { group:"専門", req:82, items:[
+    { name:"コア科目",           req:14 },
+    { name:"基礎科目（数理系）", req:2  },
+    { name:"基礎科目",           req:6  },
+    { name:"演習科目",           req:8  },
+    { name:"リエゾン科目",       req:12 },
+    { name:"エリア社会科目",     req:8,  isEria:true, eriaType:"社会" },
+    { name:"エリア情報科目",     req:8,  isEria:true, eriaType:"情報" },
+    { name:"エリア人間科目",     req:8,  isEria:true, eriaType:"人間" },
+    { name:"専門自由科目",       req:24 },
+  ]},
+  { group:"自由選択", req:8, items:[
+    { name:"自由選択", req:8 },
+  ]},
+];
+
+function getAllLeafNames() { return CAT_GROUPS.flatMap(g => g.items.map(i => i.name)); }
+function catDisplay(item) { return item.display || item.name; }
+
+// =====================================================================
+// COLORS
+// =====================================================================
+const CAT_COLOR = {
+  "外国語 必修（1年次）":{ bg:"#e8f4f8",c:"#1a6a8a" },
+  "外国語 必修（2年次）":{ bg:"#e8f4f8",c:"#1a6a8a" },
+  "コア科目":            { bg:"#f8e8e8",c:"#8a1a1a" },
+  "基礎科目（数理系）":  { bg:"#f0e8f8",c:"#5a1a8a" },
+  "基礎科目":            { bg:"#f0e8f8",c:"#5a1a8a" },
+  "演習科目":            { bg:"#e8f8e8",c:"#1a6a1a" },
+  "リエゾン科目":        { bg:"#fff8e8",c:"#8a6a00" },
+  "エリア社会科目":      { bg:"#e8ffee",c:"#0a6a3a" },
+  "エリア情報科目":      { bg:"#e8f0ff",c:"#1a3a8a" },
+  "エリア人間科目":      { bg:"#fff0e8",c:"#8a4a00" },
+  "専門自由科目":        { bg:"#f8f8e8",c:"#5a5a00" },
+  "自由選択":            { bg:"#f0f0f0",c:"#555"    },
+  "教養コア 必修":       { bg:"#ffeee8",c:"#8a3a1a" },
+  "技能コア 必修":       { bg:"#ffeee8",c:"#8a3a1a" },
+  "テーマ別 必修":       { bg:"#ffeee8",c:"#8a3a1a" },
+  "教養コア 選択必修":   { bg:"#fff0e8",c:"#8a4a00" },
+  "領域指定 選択必修":   { bg:"#fff0e8",c:"#8a4a00" },
+  "自由 選択（青山スタンダード）":{ bg:"#f8f0e8",c:"#6a5a00" },
+};
+function badgeStyle(n){ const c=CAT_COLOR[n]||{bg:"#f0f0f0",c:"#555"}; return `background:${c.bg};color:${c.c};border:1px solid ${c.bg}`; }
+function shortCat(n){ return n.replace("エリア社会科目","エリア社会").replace("エリア情報科目","エリア情報").replace("エリア人間科目","エリア人間").replace("（数理系）","(数)").replace("外国語 必修（2年次）","外国語(2年)"); }
+
+// =====================================================================
+// COURSES — with day & period from official search results
+// 2025入学者 2年後期対象のみ
+// =====================================================================
+const COURSES = [
+  // ── 月1 ──
+  { id:"sports-perf",   name:"スポーツ・パフォーマンス論",   category:"エリア人間科目",            credits:2, day:"月", period:1 },
+
+  // ── 月2 ──
+  { id:"keiei",         name:"経営戦略論",                   category:"エリア社会科目",      credits:2, day:"月", period:2 },
+  { id:"shri-ensyu",    name:"心理学演習",                   category:"エリア人間科目",      credits:2, day:"月", period:2 },
+  { id:"smath-nya",  name:"社会数理入門Ⅱ", category:"基礎科目（数理系）",  credits:2, day:"月", period:2 },
+
+  // ── 月4 ──
+  { id:"shakaim2",   name:"社会数理Ⅱ",   category:"リエゾン科目",        credits:2, day:"月", period:4 },
+   { id:"kakuritutoukei2",   name:"確率統計Ⅱ",   category:"リエゾン科目",        credits:2, day:"月", period:4 },
+  { id:"shakaigaku",    name:"社会学",                       category:"リエゾン科目",        credits:2, day:"月", period:4 },
+
+  // ── 月5 ──
+  { id:"shakaishri",    name:"社会心理学",                   category:"リエゾン科目",        credits:2, day:"月", period:5 },
+  { id:"shakaim2",   name:"社会数理Ⅱ",   category:"リエゾン科目",        credits:2, day:"月", period:5 },
+
+  // ── 火1 ──
+  { id:"kouzoukika1", name:"構造幾何Ⅰ",                   category:"エリア人間科目",        credits:2, day:"火", period:1 },
+  { id:"data-analysis", name:"データ分析",                   category:"基礎科目",        credits:2, day:"火", period:1 },
+
+  // ── 火2 ──
+  { id:"riezon-special-a",       name:"リエゾン特別講義A",               category:"リエゾン科目",            credits:2, day:"火", period:2 },
+  { id:"data-ex",       name:"データ分析演習",               category:"リエゾン科目",            credits:2, day:"火", period:2 },
+  { id:"datastru",      name:"データ構造とアルゴリズム",     category:"エリア情報科目",        credits:2, day:"火", period:2, note:"2020年度以降入学者" },
+
+  // ── 火3 ──
+  { id:"pjmanage",      name:"プロジェクトマネジメント",     category:"基礎科目",            credits:2, day:"火", period:3 },
+  { id:"pjnyu2",        name:"プロジェクト演習入門Ⅱ",       category:"演習科目",            credits:2, day:"火", period:3, note:"2023年度以降入学者" },
+  { id:"community",     name:"コミュニティと社会変革の心理学",category:"エリア人間科目",      credits:2, day:"火", period:3, note:"2024年度以降入学者" },
+
+  // ── 火4 ──
+  { id:"ai_kiso",       name:"人工知能基礎",                 category:"エリア情報科目",      credits:2, day:"火", period:4 },
+  { id:"genshomath",    name:"現象の数理",                   category:"エリア社会科目",      credits:2, day:"火", period:4 },
+
+  // ── 火5 ──
+  { id:"ningenkougi1",  name:"人間科学特別講義Ⅰ",           category:"エリア人間科目",      credits:2, day:"火", period:5, note:"2024年度以降入学者" },
+
+  // ── 水2 ──
+  { id:"tts2",         name:"Test-Taking-SkillsⅡ",                     category:"外国語 必修（2年次）",      credits:2, day:"水", period:2 },
+
+  // ── 木2 ──
+  { id:"risan",         name:"離散数学",                     category:"エリア情報科目",      credits:2, day:"木", period:2 },
+  { id:"infodesign",    name:"情報デザイン",                 category:"リエゾン科目",        credits:2, day:"木", period:2 },
+  { id:"mikro2",        name:"ミクロ経済学Ⅱ",               category:"エリア社会科目",      credits:2, day:"木", period:2 },
+
+  // ── 木3 ──
+  { id:"nw_kiso",       name:"コンピュータネットワーク基礎", category:"エリア情報科目",      credits:2, day:"木", period:3 },
+  { id:"shoken2",       name:"証券市場Ⅱ",                   category:"エリア社会科目",      credits:2, day:"木", period:3 },
+  { id:"gakushuu-kyouiku",       name:"学習と教育の科学",            category:"リエゾン科目",      credits:2, day:"木", period:3 },
+
+
+  // ── 木4 ──
+  { id:"ninchi",        name:"認知心理学",                   category:"エリア人間科目",      credits:2, day:"木", period:4 },
+  { id:"mathinfo2",  name:"数理情報Ⅱ",     category:"リエゾン科目",        credits:2, day:"木", period:4 },
+  { id:"kaikei",        name:"会計学",                       category:"エリア社会科目",      credits:2, day:"木", period:4 },
+
+  // ── 木5 ──
+  { id:"mathinfo2",  name:"数理情報Ⅱ",     category:"リエゾン科目",        credits:2, day:"木", period:5 },
+
+  // ── 木6 ──
+  { id:"pj1-jbingo",    name:"プロジェクト演習Ⅰ（J-BINGO）",category:"演習科目",            credits:2, day:"木", period:6, note:"2024年度以降入学者" },
+
+  // ── 金1 ──
+  { id:"cg",            name:"コンピュータグラフィックス",   category:"エリア情報科目",      credits:2, day:"金", period:1 },
+  { id:"webtech",       name:"ウェブテクノロジー",           category:"エリア情報科目",      credits:2, day:"金", period:1 },
+
+  // ── 金2 ──
+  { id:"webtech_ex",    name:"ウェブテクノロジー演習",       category:"エリア情報科目",      credits:2, day:"金", period:2, note:"2020年度以降入学者" },
+
+  // ── 金3 ──
+  { id:"surikaiseki",   name:"数理解析基礎",                 category:"専門自由科目",        credits:2, day:"金", period:3, note:"2024年度以降入学者" },
+  { id:"johtoshokugyo", name:"情報と職業",                   category:"専門自由科目",        credits:2, day:"金", period:3 },
+  { id:"makuro2",       name:"マクロ経済学Ⅱ",               category:"エリア社会科目",      credits:2, day:"金", period:3 },
+
+  // ── 金4 ──
+  { id:"sys_design",    name:"システム分析・設計基礎",       category:"リエゾン科目",      credits:2, day:"金", period:4 },
+  { id:"johokagaku",    name:"情報科学基礎",                 category:"エリア情報科目",      credits:2, day:"金", period:4 },
+
+  // ── 金5 ──
+  { id:"sys_ex",        name:"システム分析・設計基礎演習",   category:"エリア情報科目",      credits:1, day:"金", period:5 },
+];
+
+const DAYS    = ["月","火","水","木","金","土"];
+const PERIODS = [1,2,3,4,5,6];
+
+// =====================================================================
+// STATE
+// =====================================================================
+const state = {
+  earned: {},
+  timetable: {},
+  eriaSelected: new Set(["社会","情報"]),
+};
+
+// =====================================================================
+// INIT
+// =====================================================================
+function init() {
+  getAllLeafNames().forEach(n => { state.earned[n] = 0; });
+  buildStep1();
+  buildTimetable();
+  renderCreditPanel();
+  buildModalCats();
+}
+
+// =====================================================================
+// STEP 1
+// =====================================================================
+function buildStep1() {
+  const body = document.getElementById("step1Body");
+  CAT_GROUPS.forEach(g => {
+    const grpDiv = document.createElement("div"); grpDiv.className = "cat-group";
+    const hdr = document.createElement("div"); hdr.className = "cat-group-header";
+    hdr.innerHTML = `<span>${g.group}</span><span class="g-req">必要: ${g.req}単位</span>`;
+    grpDiv.appendChild(hdr);
+
+    const eriaItems   = g.items.filter(i => i.isEria);
+    const normalItems = g.items.filter(i => !i.isEria);
+
+    if (eriaItems.length > 0) {
+      const eBox = document.createElement("div"); eBox.className = "eria-select-box";
+      eBox.innerHTML = `<span class="es-label">エリア選択（2つ選択）</span><span class="es-hint">→ 各8単位 計16単位</span>`;
+      const chks = document.createElement("div"); chks.className = "eria-checks";
+      ERIA_TYPES.forEach(t => {
+        const btn = document.createElement("button");
+        btn.className = "eria-check-btn" + (state.eriaSelected.has(t) ? " selected" : "");
+        btn.textContent = `エリア${t}`; btn.dataset.t = t;
+        btn.addEventListener("click", () => toggleEria(t));
+        chks.appendChild(btn);
+      });
+      eBox.appendChild(chks); grpDiv.appendChild(eBox);
+    }
+    if (normalItems.length > 0) {
+      const d = document.createElement("div"); d.className = "credit-items";
+      normalItems.forEach(item => appendCreditItem(d, item));
+      grpDiv.appendChild(d);
+    }
+    if (eriaItems.length > 0) {
+      const eg = document.createElement("div"); eg.className = "credit-items"; eg.id = "eriaInputGrid";
+      eriaItems.forEach(item => appendCreditItem(eg, item));
+      grpDiv.appendChild(eg);
+    }
+    body.appendChild(grpDiv);
+  });
+  syncEriaUI();
+}
+
+function appendCreditItem(parent, item) {
+  const div = document.createElement("div"); div.className = "credit-item";
+  if (item.isEria) div.dataset.eriaType = item.eriaType;
+  div.innerHTML = `<label>${catDisplay(item)}</label><input type="number" min="0" max="${item.req}" value="0" data-cat="${item.name}"><span class="req">/ ${item.req}</span>`;
+  div.querySelector("input").addEventListener("input", e => { state.earned[item.name] = parseInt(e.target.value)||0; renderCreditPanel(); });
+  parent.appendChild(div);
+}
+
+function toggleEria(t) {
+  if (state.eriaSelected.has(t)) { state.eriaSelected.delete(t); }
+  else { if (state.eriaSelected.size >= 2) return; state.eriaSelected.add(t); }
+  syncEriaUI(); renderCreditPanel();
+}
+function syncEriaUI() {
+  document.querySelectorAll(".eria-check-btn").forEach(b => b.classList.toggle("selected", state.eriaSelected.has(b.dataset.t)));
+  document.querySelectorAll("#eriaInputGrid .credit-item").forEach(div => {
+    const sel = state.eriaSelected.has(div.dataset.eriaType);
+    div.classList.toggle("eria-disabled", !sel);
+    div.querySelector("input").disabled = !sel;
+  });
+}
+
+// =====================================================================
+// TIMETABLE
+// =====================================================================
+function coursesForCell(day, period) {
+  return COURSES.filter(c => c.day === day && c.period === period);
+}
+
+function buildTimetable() {
+  const tbl = document.getElementById("timetableEl");
+  const thead = tbl.createTHead();
+  const hr = thead.insertRow();
+  const th0 = document.createElement("th"); th0.style.width = "36px"; hr.appendChild(th0);
+  DAYS.forEach(d => { const th = document.createElement("th"); th.textContent = d; hr.appendChild(th); });
+  const tbody = tbl.createTBody();
+  PERIODS.forEach(p => {
+    const tr = tbody.insertRow();
+    const tdL = tr.insertCell(); tdL.className = "pl"; tdL.textContent = p + "限";
+    DAYS.forEach(d => {
+      const key = `${d}-${p}`;
+      const td = tr.insertCell(); td.className = "cell"; td.dataset.key = key;
+      renderCell(td, key);
+    });
+  });
+}
+
+function buildCellSelect(sel, key) {
+  sel.innerHTML = "";
+  const day = key.split("-")[0];
+  const period = parseInt(key.split("-")[1]);
+  const available = coursesForCell(day, period);
+
+  const optEmpty = document.createElement("option");
+  optEmpty.value = ""; optEmpty.textContent = "（空き）";
+  sel.appendChild(optEmpty);
+
+  if (available.length > 0) {
+    available.forEach(c => {
+      const o = document.createElement("option"); o.value = c.id;
+      o.textContent = `${c.name}（${c.credits}単位）${c.note ? " ※"+c.note : ""}`;
+      sel.appendChild(o);
+    });
+  }
+
+  const sep = document.createElement("option"); sep.disabled = true; sep.textContent = "──────────";
+  sel.appendChild(sep);
+  const optM = document.createElement("option"); optM.value = "__manual__"; optM.textContent = "✎ 手動入力...";
+  sel.appendChild(optM);
+
+  const course = state.timetable[key];
+  if (course && course.isManual) {
+    const optCur = document.createElement("option"); optCur.value = "__cur__";
+    optCur.textContent = `${course.name}（手動）`;
+    sel.insertBefore(optCur, sep);
+    sel.value = "__cur__";
+  } else if (course && course.id) {
+    sel.value = course.id;
+  }
+}
+
+function renderCell(td, key) {
+  const course = state.timetable[key];
+  const day = key.split("-")[0];
+  const period = parseInt(key.split("-")[1]);
+  const hasOptions = coursesForCell(day, period).length > 0;
+
+  td.innerHTML = "";
+  td.className = "cell" + (course ? " filled" : (hasOptions ? "" : " empty-slot"));
+
+  const sel = document.createElement("select"); sel.className = "cell-select";
+  buildCellSelect(sel, key);
+
+  sel.addEventListener("change", () => {
+    const val = sel.value;
+    if (val === "") {
+      delete state.timetable[key];
+      renderCell(td, key); renderCreditPanel();
+    } else if (val === "__manual__") {
+      const prev = state.timetable[key];
+      sel.value = prev ? (prev.isManual ? "__cur__" : prev.id || "") : "";
+      openModal(key);
+    } else if (val !== "__cur__") {
+      const c = COURSES.find(x => x.id === val);
+      if (c) placeCourse(key, { name:c.name, category:c.category, credits:c.credits, id:c.id });
+    }
+  });
+  td.appendChild(sel);
+
+  if (course) {
+    const info = document.createElement("div"); info.className = "cell-info";
+    const bs = badgeStyle(course.category);
+    info.innerHTML = `<span class="cell-badge cat-badge" style="${bs}">${shortCat(course.category)}</span><span class="cell-credits">${course.credits}単位</span>`;
+    td.appendChild(info);
+  }
+}
+
+function placeCourse(key, data) {
+  state.timetable[key] = data;
+  const td = document.querySelector(`[data-key="${key}"]`);
+  if (td) renderCell(td, key);
+  renderCreditPanel();
+}
+
+// =====================================================================
+// MODAL
+// =====================================================================
+let _mk = null;
+function buildModalCats() {
+  const sel = document.getElementById("mCat");
+  getAllLeafNames().forEach(n => { const o = document.createElement("option"); o.value=n; o.textContent=n; sel.appendChild(o); });
+}
+document.getElementById("mCancel").addEventListener("click", () => document.getElementById("modalOverlay").classList.remove("open"));
+document.getElementById("modalOverlay").addEventListener("click", e => { if (e.target.id==="modalOverlay") document.getElementById("modalOverlay").classList.remove("open"); });
+document.getElementById("mOk").addEventListener("click", () => {
+  const name = document.getElementById("mName").value.trim();
+  if (!name) { document.getElementById("mName").focus(); return; }
+  const category = document.getElementById("mCat").value;
+  const credits  = parseInt(document.getElementById("mCredits").value) || 2;
+  document.getElementById("modalOverlay").classList.remove("open");
+  placeCourse(_mk, { name, category, credits, isManual:true });
+});
+document.getElementById("mName").addEventListener("keydown", e => { if (e.key==="Enter") document.getElementById("mOk").click(); });
+function openModal(key) { _mk=key; document.getElementById("mName").value=""; document.getElementById("mCredits").value="2"; document.getElementById("modalOverlay").classList.add("open"); document.getElementById("mName").focus(); }
+
+// =====================================================================
+// CREDIT PANEL
+// =====================================================================
+function scheduledByCategory() {
+  const r = {};
+  Object.values(state.timetable).forEach(c => { if (!c) return; r[c.category]=(r[c.category]||0)+c.credits; });
+  return r;
+}
+// Returns { allocated, overflowOut } after applying all spillover rules.
+// overflowOut[cat] = credits that left `cat` due to exceeding its cap.
+function applyOverflow(credits) {
+  const eff = {};
+  Object.keys(credits).forEach(k => { eff[k] = credits[k] || 0; });
+  const ovOut = {};
+
+  function transfer(from, to, cap) {
+    const excess = Math.max(0, (eff[from] || 0) - cap);
+    if (excess > 0) {
+      eff[from] -= excess;
+      eff[to] = (eff[to] || 0) + excess;
+      ovOut[from] = (ovOut[from] || 0) + excess;
+    }
+  }
+
+  // === 青山スタンダード / 外国語 各科目: 上限超過分 → 自由 選択（青山スタンダード） ===
+  transfer("教養コア 必修",        "自由 選択（青山スタンダード）", 2);
+  transfer("技能コア 必修",        "自由 選択（青山スタンダード）", 8);
+  transfer("テーマ別 必修",        "自由 選択（青山スタンダード）", 2);
+  transfer("教養コア 選択必修",    "自由 選択（青山スタンダード）", 4);
+  transfer("領域指定 選択必修",    "自由 選択（青山スタンダード）", 4);
+  transfer("外国語 必修（1年次）", "自由 選択（青山スタンダード）", 4);
+  transfer("外国語 必修（2年次）", "自由 選択（青山スタンダード）", 4);
+
+  // 自由 選択（青山スタンダード）: 上限(6)超過分 → 自由選択
+  transfer("自由 選択（青山スタンダード）", "自由選択", 6);
+
+  // === 専門 各科目の overflow ===
+
+  // Non-selected エリア → 専門自由科目 (全額移行)
+  ERIA_TYPES.forEach(t => {
+    const n = ERIA_CAT[t];
+    if (!state.eriaSelected.has(t) && eff[n]) {
+      eff["専門自由科目"] = (eff["専門自由科目"] || 0) + eff[n];
+      eff[n] = 0;
+    }
+  });
+
+  // Selected エリア: 上限(8)超過分 → 専門自由科目
+  state.eriaSelected.forEach(t => { transfer(ERIA_CAT[t], "専門自由科目", 8); });
+
+  // 基礎科目（数理系）: 上限(2)超過分 → 基礎科目
+  transfer("基礎科目（数理系）", "基礎科目", 2);
+
+  // 基礎科目: 上限(6)超過分(数理系流入後) → 専門自由科目
+  transfer("基礎科目", "専門自由科目", 6);
+
+  // 演習科目: 上限(8)超過分 → 専門自由科目
+  transfer("演習科目", "専門自由科目", 8);
+
+  // リエゾン科目: 上限(12)超過分 → 専門自由科目
+  transfer("リエゾン科目", "専門自由科目", 12);
+
+  // 専門自由科目: 上限(24)超過分 → 自由選択
+  transfer("専門自由科目", "自由選択", 24);
+
+  return { allocated: eff, overflowOut: ovOut };
+}
+
+function renderCreditPanel() {
+  const tbody = document.getElementById("cpBody"); tbody.innerHTML = "";
+  const rawSched = scheduledByCategory();
+
+  // Raw combined credits (earned + scheduled)
+  const rawCredits = {};
+  getAllLeafNames().forEach(n => { rawCredits[n] = state.earned[n] || 0; });
+  Object.keys(rawSched).forEach(k => { rawCredits[k] = (rawCredits[k] || 0) + rawSched[k]; });
+
+  const { allocated: effTotal, overflowOut: ovOutTotal } = applyOverflow({...rawCredits});
+  const { allocated: effEarned } = applyOverflow({...state.earned});
+
+  // Effective scheduled = effective total minus effective earned
+  const allCats = new Set([...Object.keys(effTotal), ...Object.keys(effEarned)]);
+  const effSched = {};
+  allCats.forEach(k => { effSched[k] = Math.max(0, (effTotal[k] || 0) - (effEarned[k] || 0)); });
+
+  const OVERFLOW_DEST = {
+    "教養コア 必修":        "自由 選択（青山スタンダード）",
+    "技能コア 必修":        "自由 選択（青山スタンダード）",
+    "テーマ別 必修":        "自由 選択（青山スタンダード）",
+    "教養コア 選択必修":    "自由 選択（青山スタンダード）",
+    "領域指定 選択必修":    "自由 選択（青山スタンダード）",
+    "外国語 必修（1年次）": "自由 選択（青山スタンダード）",
+    "外国語 必修（2年次）": "自由 選択（青山スタンダード）",
+    "自由 選択（青山スタンダード）": "自由選択",
+    "基礎科目（数理系）": "基礎科目",
+    "基礎科目":          "専門自由科目",
+    "演習科目":          "専門自由科目",
+    "リエゾン科目":       "専門自由科目",
+    "専門自由科目":       "自由選択",
+  };
+  state.eriaSelected.forEach(t => { OVERFLOW_DEST[ERIA_CAT[t]] = "専門自由科目"; });
+
+  let totE=0, totS=0, totR=0;
+
+  CAT_GROUPS.forEach(g => {
+    let gE=0, gS=0, gR=0;
+    g.items.forEach(item => {
+      if (item.isEria && !state.eriaSelected.has(item.eriaType)) return;
+      gE += effEarned[item.name] || 0;
+      gS += effSched[item.name] || 0;
+      gR += item.req;
+    });
+    const gT=gE+gS, gPct=gR>0?Math.min(100,Math.round(gT/gR*100)):0;
+    totE+=gE; totS+=gS; totR+=gR;
+
+    const gtr=document.createElement("tr"); gtr.className="g-row";
+    gtr.innerHTML=`<td><div class="g-name">${g.group}</div><div class="pb-wrap"><div class="pb${gT>=gR?" done":""}" style="width:${gPct}%"></div></div></td><td class="num">${gE}</td><td class="num sched-plus">${gS>0?"+"+gS:"–"}</td><td class="req-n">${gR}</td>`;
+    tbody.appendChild(gtr);
+
+    const showSubs = !(g.items.length===1 && g.items[0].name===g.group);
+    if (showSubs) {
+      g.items.forEach(item => {
+        const sel = !item.isEria || state.eriaSelected.has(item.eriaType);
+        const e = effEarned[item.name] || 0;
+        const s = sel ? (effSched[item.name] || 0) : 0;
+        const tot=e+s, pct=sel&&item.req>0?Math.min(100,Math.round(tot/item.req*100)):0;
+        const ov = sel ? (ovOutTotal[item.name] || 0) : 0;
+        const dest = OVERFLOW_DEST[item.name] || "";
+        const ovNote = ov > 0 ? `<span class="overflow-note">(超過${ov}単位→${dest})</span>` : "";
+        const tr=document.createElement("tr");
+        tr.className=item.isEria?"eria-row"+(sel?"":" eria-unsel"):"sub-row";
+        const nameHTML = item.isEria
+          ? `<td class="eria-name">${catDisplay(item)}${sel?'<span class="eria-sel-tag">選択</span>':'<span style="font-size:10px;color:#aaa;margin-left:4px">（未→専門選択）</span>'}${ovNote}<div class="pb-wrap"><div class="pb${tot>=item.req&&sel?" done":""}" style="width:${pct}%"></div></div></td>`
+          : `<td class="sub-name">${catDisplay(item)}${ovNote}<div class="pb-wrap"><div class="pb${tot>=item.req?" done":""}" style="width:${pct}%"></div></div></td>`;
+        tr.innerHTML=`${nameHTML}<td class="num">${e||"–"}</td><td class="num sched-plus">${s>0?"+"+s:"–"}</td><td class="req-n">${sel?item.req:"–"}</td>`;
+        tbody.appendChild(tr);
+      });
+    }
+  });
+
+  const totA=totE+totS, totPct=Math.min(100,Math.round(totA/totR*100));
+  const ttr=document.createElement("tr"); ttr.className="total-row";
+  ttr.innerHTML=`<td><div>合計 <span style="font-size:11px;color:var(--muted)">${totPct}%</span></div><div class="pb-wrap"><div class="pb${totA>=totR?" done":""}" style="width:${totPct}%"></div></div></td><td class="num">${totE}</td><td class="num sched-plus">${totS>0?"+"+totS:"–"}</td><td class="req-n">${totR}</td>`;
+  tbody.appendChild(ttr);
+}
+
+init();
+</script>
+</body>
+</html>
